@@ -1,0 +1,92 @@
+VIGNESH
+
+2. Mechatronics Role – Mechanical Design and Automation
+
+The Mechatronics member is mainly responsible for designing the physical mechanism that stores and dispenses the medicines.
+
+Mechatronics combines mechanical engineering, electronics, control systems and programming. In this project, the mechanical portion is important because the medicine must be released automatically at the scheduled time.
+
+2.1 Medicine Storage Mechanism
+
+The dispenser requires separate compartments for different medicines or different time slots. The Mechatronics member can design a suitable storage structure based on the number and size of tablets.
+
+For example, the system can contain compartments for:
+
+Morning medicine
+Afternoon medicine
+Night medicine
+
+The compartments can be arranged in a circular, linear or rotating structure depending on the design.
+
+2.2 Servo Motor Mechanism
+
+A servo motor can be used to control the movement of the medicine compartment. The motor receives a control signal and rotates to a specific angle.
+
+For example:
+
+Scheduled time → Controller sends signal → Servo rotates → Compartment opens → Medicine falls into collection area
+
+The Mechatronics member has to determine the required movement and design the mechanism so that only the intended compartment is opened.
+
+2.3 Mechanical Reliability
+
+The mechanism should be designed so that:
+
+Medicines do not get stuck.
+More than the required quantity is not dispensed.
+Different compartments do not interfere with each other.
+The system can be refilled easily.
+The mechanism operates smoothly.
+
+The design should also consider the size and shape of the tablets.
+
+2.4 CAD and Prototype Development
+
+The Mechatronics member can create the physical model using CAD software. The design can then be converted into a prototype using materials such as acrylic sheets, cardboard, 3D-printed components or other suitable materials.
+
+The Mechatronics contribution therefore focuses on converting the software command into actual physical movement.
+2. Mechatronics Role – Mechanical Design and Automation
+
+The Mechatronics member is mainly responsible for designing the physical mechanism that stores and dispenses the medicines.
+
+Mechatronics combines mechanical engineering, electronics, control systems and programming. In this project, the mechanical portion is important because the medicine must be released automatically at the scheduled time.
+
+2.1 Medicine Storage Mechanism
+
+The dispenser requires separate compartments for different medicines or different time slots. The Mechatronics member can design a suitable storage structure based on the number and size of tablets.
+
+For example, the system can contain compartments for:
+
+Morning medicine
+Afternoon medicine
+Night medicine
+
+The compartments can be arranged in a circular, linear or rotating structure depending on the design.
+
+2.2 Servo Motor Mechanism
+
+A servo motor can be used to control the movement of the medicine compartment. The motor receives a control signal and rotates to a specific angle.
+
+For example:
+
+Scheduled time → Controller sends signal → Servo rotates → Compartment opens → Medicine falls into collection area
+
+The Mechatronics member has to determine the required movement and design the mechanism so that only the intended compartment is opened.
+
+2.3 Mechanical Reliability
+
+The mechanism should be designed so that:
+
+Medicines do not get stuck.
+More than the required quantity is not dispensed.
+Different compartments do not interfere with each other.
+The system can be refilled easily.
+The mechanism operates smoothly.
+
+The design should also consider the size and shape of the tablets.
+
+2.4 CAD and Prototype Development
+
+The Mechatronics member can create the physical model using CAD software. The design can then be converted into a prototype using materials such as acrylic sheets, cardboard, 3D-printed components or other suitable materials.
+
+The Mechatronics contribution therefore focuses on converting the software command into actual physical movement.

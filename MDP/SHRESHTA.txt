@@ -1,0 +1,85 @@
+SHRESHTA
+
+4. CSE Role 1 – Programming and Control Logic
+
+The first CSE member can focus on embedded software and control logic.
+
+The hardware alone cannot automatically decide when to dispense medicine. The controller requires a program that determines what action must be performed at each scheduled time.
+
+4.1 Schedule Management
+
+The program stores the medicine schedule.
+
+For example:
+
+Time	Medicine
+8:00 AM	Dose 1
+1:00 PM	Dose 2
+8:00 PM	Dose 3
+
+The program continuously compares the current time with the stored schedule.
+
+4.2 Control Algorithm
+
+A simple control process can be:
+
+Start
+
+↓
+
+Read current time
+
+↓
+
+Compare with medicine schedule
+
+↓
+
+Is medicine time reached?
+
+No → Continue monitoring
+
+Yes → Activate buzzer
+
+↓
+
+Move servo motor
+
+↓
+
+Dispense medicine
+
+↓
+
+Check dispensing sensor
+
+↓
+
+Update status
+
+↓
+
+Return to monitoring
+
+This algorithm ensures that the dispenser operates automatically without requiring continuous human intervention.
+
+4.3 Embedded Programming
+
+The CSE member can develop the firmware for the ESP32 using an appropriate programming environment.
+
+The software controls:
+
+Time checking
+Servo movement
+Buzzer operation
+Sensor readings
+Display messages
+Wi-Fi communication
+Error conditions
+4.4 Error Handling
+
+Software can also handle abnormal conditions.
+
+For example, if the sensor does not detect the expected dispensing event, the program can generate an alert rather than simply assuming that the medicine was dispensed successfully.
+
+This improves the reliability of the system.

@@ -1,0 +1,76 @@
+SIVA
+
+3. ECE Role – Electronics and Embedded Hardware
+
+The ECE member is mainly responsible for the electronic circuit, sensors, communication hardware and interfacing of different components.
+
+The electronics section acts as the connection between the mechanical system and software.
+
+3.1 Microcontroller
+
+An ESP32 can be used as the main controller because it provides processing capability along with built-in Wi-Fi connectivity.
+
+The ESP32 receives information from sensors and the RTC, processes the schedule and controls devices such as:
+
+Servo motor
+Buzzer
+Display
+Sensors
+Wi-Fi communication
+3.2 Real-Time Clock
+
+A Real-Time Clock (RTC) module can be used to maintain accurate time.
+
+The RTC allows the system to determine whether it is time for the scheduled medicine.
+
+For example:
+
+Current time = 8:00 AM
+Medicine schedule = 8:00 AM
+
+The controller recognizes that the scheduled time has arrived and activates the dispensing process.
+
+3.3 Sensors
+
+Sensors can be incorporated to improve the reliability of the system.
+
+For example, a sensor can detect whether the medicine has been successfully dispensed or whether the compartment has reached the correct position.
+
+Possible sensing methods include:
+
+IR sensor
+Limit switch
+Weight sensor
+Position sensor
+
+The exact sensor depends on the final mechanical design.
+
+3.4 Buzzer and Display
+
+The ECE member can integrate a buzzer to provide an audible reminder when medicine is due.
+
+An LCD/OLED display can show information such as:
+
+Medicine Time
+Morning Dose
+Dispensing...
+
+This provides a simple interface for the patient.
+
+3.5 Circuit Integration
+
+The ECE member also designs the connections between the components and controller.
+
+A simplified architecture is:
+
+RTC → ESP32 → Servo Motor
+
+Sensor → ESP32
+
+ESP32 → Buzzer
+
+ESP32 → Display
+
+ESP32 → Wi-Fi
+
+Thus, the ECE contribution ensures that all the physical electronic components communicate properly with the controller.

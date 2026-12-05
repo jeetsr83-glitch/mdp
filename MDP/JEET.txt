@@ -1,0 +1,63 @@
+JEET
+
+5. CSE Role 2 – IoT, Database and User Interface
+
+The second CSE member can focus mainly on the IoT and software application side of the project.
+
+The major advantage of IoT is that the medicine dispenser does not have to work as an isolated device. Its status can be transmitted through the Internet and monitored remotely.
+
+5.1 IoT Connectivity
+
+The ESP32 can connect to a Wi-Fi network and send information to an IoT platform or application.
+
+Information such as:
+
+Medicine schedule
+Dispensing status
+Missed dose
+Device status
+Alerts
+
+can be transmitted to the application.
+
+5.2 User Dashboard
+
+A simple web or mobile dashboard can be designed to allow the user or caregiver to monitor the dispenser.
+
+For example, the dashboard can show:
+
+Today's Schedule
+
+8:00 AM – Completed
+1:00 PM – Pending
+8:00 PM – Pending
+
+This makes the system easier to monitor.
+
+5.3 Notifications
+
+The IoT system can generate notifications when an important event occurs.
+
+For example:
+
+“Morning medicine dispensed successfully.”
+
+or
+
+“Medicine dose not detected.”
+
+This can be particularly useful when a caregiver needs to monitor the patient remotely.
+
+5.4 Database
+
+A database can be used to store information about medicine schedules and dispensing events.
+
+A record could contain:
+
+Date
+Time
+Medicine slot
+Dispensing status
+Sensor status
+
+This information can later be used to review the patient's medication schedule.

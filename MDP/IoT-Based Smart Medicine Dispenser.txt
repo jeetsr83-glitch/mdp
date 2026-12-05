@@ -1,0 +1,321 @@
+IoT-Based Smart Medicine Dispenser – Interdisciplinary Roles
+1. Introduction
+
+An IoT-Based Smart Medicine Dispenser is a smart healthcare system designed to help patients take their medicines at the correct time and in the required quantity. The system combines mechanical design, electronics, embedded systems, software, and IoT technologies to automate the process of medicine dispensing.
+
+In many cases, patients may forget their medicine schedule, take the wrong medicine, or miss a dose. This problem can be more serious for elderly people and patients who need multiple medicines at different times. The proposed system aims to reduce these difficulties by providing an automated medicine dispensing mechanism along with reminders and remote monitoring.
+
+Since the project combines multiple engineering technologies, it is suitable for an interdisciplinary MDP. In our team, there are one Mechatronics student, one ECE student, and two CSE students. Each member contributes according to their area of specialization.
+
+The project can therefore be divided into four major areas:
+
+Mechatronics – Mechanical mechanism and automation
+ECE – Electronics, sensors and controller integration
+CSE Member 1 – Embedded programming and control logic
+CSE Member 2 – IoT application, database and monitoring
+2. Mechatronics Role – Mechanical Design and Automation
+
+The Mechatronics member is mainly responsible for designing the physical mechanism that stores and dispenses the medicines.
+
+Mechatronics combines mechanical engineering, electronics, control systems and programming. In this project, the mechanical portion is important because the medicine must be released automatically at the scheduled time.
+
+2.1 Medicine Storage Mechanism
+
+The dispenser requires separate compartments for different medicines or different time slots. The Mechatronics member can design a suitable storage structure based on the number and size of tablets.
+
+For example, the system can contain compartments for:
+
+Morning medicine
+Afternoon medicine
+Night medicine
+
+The compartments can be arranged in a circular, linear or rotating structure depending on the design.
+
+2.2 Servo Motor Mechanism
+
+A servo motor can be used to control the movement of the medicine compartment. The motor receives a control signal and rotates to a specific angle.
+
+For example:
+
+Scheduled time → Controller sends signal → Servo rotates → Compartment opens → Medicine falls into collection area
+
+The Mechatronics member has to determine the required movement and design the mechanism so that only the intended compartment is opened.
+
+2.3 Mechanical Reliability
+
+The mechanism should be designed so that:
+
+Medicines do not get stuck.
+More than the required quantity is not dispensed.
+Different compartments do not interfere with each other.
+The system can be refilled easily.
+The mechanism operates smoothly.
+
+The design should also consider the size and shape of the tablets.
+
+2.4 CAD and Prototype Development
+
+The Mechatronics member can create the physical model using CAD software. The design can then be converted into a prototype using materials such as acrylic sheets, cardboard, 3D-printed components or other suitable materials.
+
+The Mechatronics contribution therefore focuses on converting the software command into actual physical movement.
+
+3. ECE Role – Electronics and Embedded Hardware
+
+The ECE member is mainly responsible for the electronic circuit, sensors, communication hardware and interfacing of different components.
+
+The electronics section acts as the connection between the mechanical system and software.
+
+3.1 Microcontroller
+
+An ESP32 can be used as the main controller because it provides processing capability along with built-in Wi-Fi connectivity.
+
+The ESP32 receives information from sensors and the RTC, processes the schedule and controls devices such as:
+
+Servo motor
+Buzzer
+Display
+Sensors
+Wi-Fi communication
+3.2 Real-Time Clock
+
+A Real-Time Clock (RTC) module can be used to maintain accurate time.
+
+The RTC allows the system to determine whether it is time for the scheduled medicine.
+
+For example:
+
+Current time = 8:00 AM
+Medicine schedule = 8:00 AM
+
+The controller recognizes that the scheduled time has arrived and activates the dispensing process.
+
+3.3 Sensors
+
+Sensors can be incorporated to improve the reliability of the system.
+
+For example, a sensor can detect whether the medicine has been successfully dispensed or whether the compartment has reached the correct position.
+
+Possible sensing methods include:
+
+IR sensor
+Limit switch
+Weight sensor
+Position sensor
+
+The exact sensor depends on the final mechanical design.
+
+3.4 Buzzer and Display
+
+The ECE member can integrate a buzzer to provide an audible reminder when medicine is due.
+
+An LCD/OLED display can show information such as:
+
+Medicine Time
+Morning Dose
+Dispensing...
+
+This provides a simple interface for the patient.
+
+3.5 Circuit Integration
+
+The ECE member also designs the connections between the components and controller.
+
+A simplified architecture is:
+
+RTC → ESP32 → Servo Motor
+
+Sensor → ESP32
+
+ESP32 → Buzzer
+
+ESP32 → Display
+
+ESP32 → Wi-Fi
+
+Thus, the ECE contribution ensures that all the physical electronic components communicate properly with the controller.
+
+4. CSE Role 1 – Programming and Control Logic
+
+The first CSE member can focus on embedded software and control logic.
+
+The hardware alone cannot automatically decide when to dispense medicine. The controller requires a program that determines what action must be performed at each scheduled time.
+
+4.1 Schedule Management
+
+The program stores the medicine schedule.
+
+For example:
+
+Time	Medicine
+8:00 AM	Dose 1
+1:00 PM	Dose 2
+8:00 PM	Dose 3
+
+The program continuously compares the current time with the stored schedule.
+
+4.2 Control Algorithm
+
+A simple control process can be:
+
+Start
+
+↓
+
+Read current time
+
+↓
+
+Compare with medicine schedule
+
+↓
+
+Is medicine time reached?
+
+No → Continue monitoring
+
+Yes → Activate buzzer
+
+↓
+
+Move servo motor
+
+↓
+
+Dispense medicine
+
+↓
+
+Check dispensing sensor
+
+↓
+
+Update status
+
+↓
+
+Return to monitoring
+
+This algorithm ensures that the dispenser operates automatically without requiring continuous human intervention.
+
+4.3 Embedded Programming
+
+The CSE member can develop the firmware for the ESP32 using an appropriate programming environment.
+
+The software controls:
+
+Time checking
+Servo movement
+Buzzer operation
+Sensor readings
+Display messages
+Wi-Fi communication
+Error conditions
+4.4 Error Handling
+
+Software can also handle abnormal conditions.
+
+For example, if the sensor does not detect the expected dispensing event, the program can generate an alert rather than simply assuming that the medicine was dispensed successfully.
+
+This improves the reliability of the system.
+
+5. CSE Role 2 – IoT, Database and User Interface
+
+The second CSE member can focus mainly on the IoT and software application side of the project.
+
+The major advantage of IoT is that the medicine dispenser does not have to work as an isolated device. Its status can be transmitted through the Internet and monitored remotely.
+
+5.1 IoT Connectivity
+
+The ESP32 can connect to a Wi-Fi network and send information to an IoT platform or application.
+
+Information such as:
+
+Medicine schedule
+Dispensing status
+Missed dose
+Device status
+Alerts
+
+can be transmitted to the application.
+
+5.2 User Dashboard
+
+A simple web or mobile dashboard can be designed to allow the user or caregiver to monitor the dispenser.
+
+For example, the dashboard can show:
+
+Today's Schedule
+
+8:00 AM – Completed
+1:00 PM – Pending
+8:00 PM – Pending
+
+This makes the system easier to monitor.
+
+5.3 Notifications
+
+The IoT system can generate notifications when an important event occurs.
+
+For example:
+
+“Morning medicine dispensed successfully.”
+
+or
+
+“Medicine dose not detected.”
+
+This can be particularly useful when a caregiver needs to monitor the patient remotely.
+
+5.4 Database
+
+A database can be used to store information about medicine schedules and dispensing events.
+
+A record could contain:
+
+Date
+Time
+Medicine slot
+Dispensing status
+Sensor status
+
+This information can later be used to review the patient's medication schedule.
+
+6. Integration of All Four Disciplines
+
+The main strength of this project is that all four members' contributions are interconnected.
+
+The complete system can be represented as:
+
+Medicine Storage
+↓
+Mechatronics Mechanism
+↓
+Servo Motor
+↓
+ESP32 Controller
+↑
+Sensors + RTC
+↓
+Embedded Program
+↓
+Wi-Fi / IoT Platform
+↓
+Web/Mobile Dashboard
+
+Each discipline performs a different function, but the final product works only when all components are integrated.
+
+Interdisciplinary Contribution
+Discipline	Major Contribution
+Mechatronics	Mechanical dispenser, CAD design, servo mechanism
+ECE	ESP32, sensors, RTC, buzzer, display, circuit integration
+CSE – 1	Embedded programming, scheduling and control algorithm
+CSE – 2	IoT connectivity, dashboard, database and notifications
+7. Conclusion
+
+The IoT-Based Smart Medicine Dispenser demonstrates how different engineering disciplines can work together to solve a real-world healthcare problem.
+
+The Mechatronics member converts the digital command into physical medicine dispensing through mechanical design and automation. The ECE member provides the electronic hardware, sensors, controller and communication interfaces required for the system. The first CSE member develops the embedded software and control algorithm that manages the operation of the dispenser. The second CSE member develops the IoT platform, database and user interface for remote monitoring.
+
+Therefore, the project is not limited to a single engineering domain. It integrates mechanical engineering, electronics, embedded systems, programming and IoT into one complete system.
+
+The final objective is to create a reliable and user-friendly smart dispenser that can remind, dispense, detect and remotely monitor medicine schedules. This interdisciplinary approach makes the project suitable for an MDP and demonstrates the practical application of engineering concepts to healthcare technology.
