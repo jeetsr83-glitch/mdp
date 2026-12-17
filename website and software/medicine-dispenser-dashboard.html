@@ -1,0 +1,318 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart medicine dispenser</title>
+<meta name="claude:search" content="Simple demo of a medicine dispenser in an old plain web style. Add medicines, dispense pills, see every input and output in a record table, and view a simulated ESP32 serial monitor and its code.">
+<style>
+body { background: #ffffee; color: black; font-family: "Times New Roman", serif; text-align: center; padding: 10px; }
+h1 { color: navy; }
+.box { overflow-x: auto; }
+table { margin: auto; border-collapse: collapse; background: white; }
+th, td { border: 1px solid black; padding: 5px 8px; }
+th { background: lightblue; }
+input, select { width: 180px; margin: 3px; }
+pre { text-align: left; max-width: 600px; margin: auto; overflow: auto; padding: 8px; border: 1px solid black; background: white; }
+#serial { background: black; color: lime; height: 140px; }
+</style>
+
+<h1>Smart Medicine Dispenser</h1>
+<p>MDP Project (simulation, ESP32 not connected)</p>
+<hr>
+
+<h3>1. Add Patient Profile</h3>
+Name: <input id="pname" maxlength="20"><br>
+Age: <input id="age" type="number" min="1" max="120"><br>
+<button onclick="addPatient()">Add patient</button>
+
+<h3>2. Add Medicine Schedule</h3>
+Patient: <select id="patient"></select><br>
+Compartment (1-32): <input id="slot" type="number" min="1" max="32"><br>
+Medicine name: <input id="name" maxlength="20"><br>
+Number of pills: <input id="qty" type="number" min="1" value="30"><br>
+Start date: <input id="date" type="date"><br>
+Daily time: <input id="time" type="time"><br>
+Number of days: <input id="days" type="number" min="1" value="30"><br>
+<button onclick="addMedicine()">Add schedule</button>
+<p><b id="message"></b></p>
+
+<h3>Patients</h3>
+<div class="box"><table id="people"></table></div>
+
+<h3>Schedule</h3>
+<p>Time now: <span id="clock"></span><br>One pill drops daily at the set time while this page is open.</p>
+<div class="box"><table id="stock"></table></div>
+
+<h3>Input / Output Records</h3>
+<div class="box"><table id="records"></table></div>
+<p><button onclick="copyRecords()">Copy records (for Excel)</button> <button onclick="clearAll()">Clear all</button></p>
+<textarea id="csv" hidden rows="6" cols="35"></textarea>
+
+<h3>ESP32 Serial Monitor (simulated)</h3>
+<pre id="serial">Dispenser ready.</pre>
+
+<h3>ESP32 Code</h3>
+<details><summary>Show code</summary><pre>// Smart Medicine Dispenser - ESP32 + 28BYJ-48 stepper (ULN2003 driver)
+// Serial Monitor at 115200, line ending "Newline". Commands:
+//   PATIENT Ravi
+//   ADD 4 1 30 2026-12-18 08:00 30 Crocin
+//       (compartment, patient no, pills, start date, time, days, medicine)
+//   LIST
+#include &lt;WiFi.h&gt;
+#include &lt;Stepper.h&gt;
+#include &lt;time.h&gt;
+
+const char* WIFI_NAME = "your-wifi";
+const char* WIFI_PASS = "your-password";
+
+// IN1=14, IN2=27, IN3=26, IN4=25 (library needs the order 1,3,2,4)
+Stepper motor(2048, 14, 26, 27, 25);
+
+String patients[10];
+int patientCount = 0;
+
+struct Slot {
+  String medicine;
+  int patient, pills, hour, minute, days;
+  time_t start;                  // midnight of the first day
+  long lastDay;                  // last day handled
+};
+Slot slots[33];
+int current = 1;                 // compartment over the outlet hole
+
+void setup() {
+  Serial.begin(115200);
+  motor.setSpeed(10);
+  WiFi.begin(WIFI_NAME, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  configTime(19800, 0, "pool.ntp.org");   // India time, UTC+5:30
+  Serial.println("Dispenser ready. Keep compartment 1 over the hole.");
+}
+
+void rotateTo(int n) {
+  int move = (n - current + 32) % 32;
+  motor.step(move * 64);         // 2048 steps / 32 compartments
+  current = n;
+}
+
+void checkSchedule() {
+  struct tm t;
+  if (!getLocalTime(&amp;t)) return;
+  time_t now = mktime(&amp;t);
+  int minutesNow = t.tm_hour * 60 + t.tm_min;
+
+  for (int i = 1; i &lt;= 32; i++) {
+    Slot &amp;s = slots[i];
+    if (s.days == 0 || now &lt; s.start) continue;
+    long day = (now - s.start) / 86400;
+    int late = minutesNow - (s.hour * 60 + s.minute);
+    if (day &gt;= s.days || day &lt;= s.lastDay || late &lt; 0) continue;
+
+    s.lastDay = day;
+    if (late &gt; 5 || s.pills == 0) {
+      Serial.printf("MISSED,%s,%s,%d\n", patients[s.patient - 1].c_str(), s.medicine.c_str(), i);
+      continue;
+    }
+    rotateTo(i);
+    s.pills--;
+    Serial.printf("OUTPUT,%s,%s,%d,%d\n", patients[s.patient - 1].c_str(), s.medicine.c_str(), i, s.pills);
+  }
+}
+
+void readCommand() {
+  if (!Serial.available()) return;
+  String cmd = Serial.readStringUntil('\n');
+  cmd.trim();
+  int n, p, qty, y, mo, d, h, m, days;
+  char name[21];
+
+  if (sscanf(cmd.c_str(), "PATIENT %20[^\n]", name) == 1 &amp;&amp; patientCount &lt; 10) {
+    patients[patientCount++] = name;
+    Serial.printf("Patient %d: %s\n", patientCount, name);
+  }
+  else if (sscanf(cmd.c_str(), "ADD %d %d %d %d-%d-%d %d:%d %d %20[^\n]",
+                  &amp;n, &amp;p, &amp;qty, &amp;y, &amp;mo, &amp;d, &amp;h, &amp;m, &amp;days, name) == 10
+           &amp;&amp; n &gt;= 1 &amp;&amp; n &lt;= 32 &amp;&amp; p &gt;= 1 &amp;&amp; p &lt;= patientCount
+           &amp;&amp; qty &gt; 0 &amp;&amp; days &gt; 0 &amp;&amp; h &gt;= 0 &amp;&amp; h &lt; 24 &amp;&amp; m &gt;= 0 &amp;&amp; m &lt; 60) {
+    if (slots[n].pills &gt; 0) {
+      Serial.println("ERROR: compartment is in use");
+      return;
+    }
+    struct tm s = {};
+    s.tm_year = y - 1900;
+    s.tm_mon = mo - 1;
+    s.tm_mday = d;
+    slots[n] = { name, p, qty, h, m, days, mktime(&amp;s), -1 };
+    Serial.printf("INPUT,%s,%s,%d,%d\n", patients[p - 1].c_str(), name, n, qty);
+  }
+  else if (cmd == "LIST") {
+    for (int i = 1; i &lt;= 32; i++)
+      if (slots[i].days &gt; 0)
+        Serial.printf("%d: %s for %s, %02d:%02d, %d pills\n", i, slots[i].medicine.c_str(),
+                      patients[slots[i].patient - 1].c_str(), slots[i].hour, slots[i].minute, slots[i].pills);
+  }
+  else {
+    Serial.println("ERROR: unknown command");
+  }
+}
+
+void loop() {
+  readCommand();
+  checkSchedule();
+  delay(200);
+}
+</pre></details>
+
+<script>
+var patients = [];
+var slots = {};
+var records = [];
+var sure = false;
+
+try {
+  var saved = JSON.parse(localStorage.getItem("dispenserData2"));
+  if (saved) { patients = saved.patients; slots = saved.slots; records = saved.records; }
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem("dispenserData2", JSON.stringify({ patients: patients, slots: slots, records: records })); } catch (e) {}
+}
+
+function get(id) { return document.getElementById(id).value.trim(); }
+function say(text) { document.getElementById("message").textContent = text; }
+function two(n) { return String(n).padStart(2, "0"); }
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+}
+function minutes(time) { return Number(time.slice(0, 2)) * 60 + Number(time.slice(3)); }
+function minutesNow() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+// which day of the course it is: 0 is the start date
+function dayNumber(start) { return Math.round((Date.parse(today()) - Date.parse(start)) / 86400000); }
+
+function serial(text) {
+  var box = document.getElementById("serial");
+  box.textContent += "\n" + text;
+  box.scrollTop = box.scrollHeight;
+}
+
+function record(type, slot, qty) {
+  var s = slots[slot];
+  records.push([records.length + 1, new Date().toLocaleString(), type, patients[s.patient].name, s.name, slot, qty, s.pills]);
+  serial(type + "," + patients[s.patient].name + "," + s.name + "," + slot + "," + s.pills);
+}
+
+function addPatient() {
+  var name = get("pname");
+  var age = Number(get("age"));
+  if (name == "" || !Number.isInteger(age) || age < 1 || age > 120) { say("Enter the patient's name and age."); return; }
+  patients.push({ name: name, age: age });
+  serial("> PATIENT " + name);
+  say(name + " added.");
+  save();
+  show();
+  document.getElementById("patient").value = patients.length - 1;
+}
+
+function addMedicine() {
+  var patient = get("patient"), name = get("name"), date = get("date"), time = get("time");
+  var slot = Number(get("slot")), qty = Number(get("qty")), days = Number(get("days"));
+
+  if (patient == "") { say("Add a patient first."); return; }
+  if (!Number.isInteger(slot) || slot < 1 || slot > 32 || name == "" || date == "" || time == "" ||
+      !Number.isInteger(qty) || qty < 1 || !Number.isInteger(days) || days < 1) {
+    say("Please fill all boxes correctly.");
+    return;
+  }
+  if (slots[slot] && slots[slot].pills > 0) { say("Compartment " + slot + " is in use."); return; }
+
+  // if today's time has already passed, start from the next dose
+  var done = date <= today() && minutesNow() > minutes(time) ? today() : "";
+  slots[slot] = { patient: Number(patient), name: name, pills: qty, start: date, time: time, days: days, done: done };
+  serial("> ADD " + slot + " " + (Number(patient) + 1) + " " + qty + " " + date + " " + time + " " + days + " " + name);
+  say(name + " scheduled." + (qty < days ? " Note: only " + qty + " pills for " + days + " days." : ""));
+  record("INPUT", slot, qty);
+  save();
+  show();
+}
+
+function checkSchedule() {
+  document.getElementById("clock").textContent = new Date().toLocaleString();
+  Object.keys(slots).forEach(function (slot) {
+    var s = slots[slot];
+    var day = dayNumber(s.start);
+    var late = minutesNow() - minutes(s.time);
+    if (day < 0 || day >= s.days || s.done == today() || late < 0) return;
+
+    s.done = today();
+    if (late > 5 || s.pills == 0) {
+      record("MISSED", slot, 0);
+      say("Missed dose: " + s.name + " for " + patients[s.patient].name);
+    } else {
+      s.pills = s.pills - 1;
+      record("OUTPUT", slot, 1);
+      say("Dropped " + s.name + " for " + patients[s.patient].name);
+    }
+    save();
+    show();
+  });
+}
+
+function row(table, cells, tag) {
+  var tr = table.insertRow();
+  cells.forEach(function (c) {
+    var td = document.createElement(tag || "td");
+    td.append(c);
+    tr.appendChild(td);
+  });
+}
+
+function table(id, heading) {
+  var t = document.getElementById(id);
+  t.innerHTML = "";
+  row(t, heading, "th");
+  return t;
+}
+
+function show() {
+  var people = table("people", ["No.", "Name", "Age"]);
+  var list = document.getElementById("patient");
+  var chosen = list.value;
+  list.innerHTML = "";
+  patients.forEach(function (p, i) {
+    row(people, [i + 1, p.name, p.age]);
+    list.add(new Option(p.name, i));
+  });
+  if (chosen != "") list.value = chosen;
+
+  var s = table("stock", ["Compartment", "Patient", "Medicine", "Daily time", "Start date", "Days", "Pills left"]);
+  Object.keys(slots).forEach(function (n) {
+    var x = slots[n];
+    row(s, [n, patients[x.patient].name, x.name, x.time, x.start, x.days, x.pills]);
+  });
+
+  var r = table("records", ["No.", "Date and time", "Type", "Patient", "Medicine", "Compartment", "Qty", "Balance"]);
+  records.forEach(function (x) { row(r, x); });
+}
+
+function copyRecords() {
+  var text = "No\tDate and time\tType\tPatient\tMedicine\tCompartment\tQty\tBalance\n" +
+             records.map(function (x) { return x.join("\t"); }).join("\n");
+  var box = document.getElementById("csv");
+  box.value = text;
+  function manual() { box.hidden = false; box.select(); say("Press Ctrl+C to copy."); }
+  if (!navigator.clipboard) { manual(); return; }
+  navigator.clipboard.writeText(text).then(function () { say("Copied. Paste into Excel."); }, manual);
+}
+
+function clearAll() {
+  if (!sure) { sure = true; say("Click Clear all again to delete everything."); return; }
+  sure = false; patients = []; slots = {}; records = [];
+  document.getElementById("serial").textContent = "Dispenser ready.";
+  say("Cleared."); save(); show();
+}
+
+document.getElementById("date").value = today();
+show();
+checkSchedule();
+setInterval(checkSchedule, 1000);
+</script>
